@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday Bhalu 🎂</title>
+  <style>
+    :root { --pink:#ff4081; --bg1:#ffdde1; --bg2:#ee9ca7; }
+    body{
+      margin:0; padding:0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+    .card{
+      background: rgba(255,255,255,0.96);
+      border-radius:24px; padding:36px; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,0.18);
+      max-width:640px; width:90%; backdrop-filter: blur(6px);
+      animation: fadeIn .9s ease;
+    }
+    h1{ font-size:2.6rem; color:var(--pink); margin:0 0 6px; animation:popIn .7s ease; }
+    h2{ font-size:1.2rem; color:#333; margin:8px 0 18px; }
+    p{ color:#444; line-height:1.5; font-size:1.05rem; margin:6px 0; }
+    .date{ color:#666; margin-bottom:12px; font-size:.95rem; }
+    .controls{ margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .btn{
+      background:var(--pink); color:white; border:none; padding:10px 16px; border-radius:22px;
+      cursor:pointer; font-size:1rem; box-shadow:0 6px 18px rgba(0,0,0,0.12);
+    }
+    .btn.secondary{ background:#fff; color:var(--pink); border:2px solid rgba(255,64,129,0.14); }
+    .hidden-message{ display:none; margin-top:18px; font-size:1.1rem; font-weight:600; color:var(--pink); }
+    .glow { animation: pulse 1.6s infinite; }
+    @keyframes popIn{ from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none} }
+    @keyframes pulse{ 0%{ text-shadow:0 0 0 rgba(236,64,122,0.0)} 50%{ text-shadow:0 0 18px rgba(236,64,122,0.22)} 100%{ text-shadow:0 0 0 rgba(236,64,122,0)} }
+    /* Balloons */
+    .balloons{ position:fixed; left:50%; bottom:-80px; transform:translateX(-50%); display:flex; gap:18px; pointer-events:none; z-index:0; }
+    .balloon{ width:56px; height:78px; border-radius:50% 50% 48% 48% / 58% 58% 42% 42%; position:relative; animation: float 8s ease-in-out infinite; }
+    .balloon::after{ content:''; position:absolute; bottom:-30px; left:50%; width:2px; height:36px; background:rgba(0,0,0,0.2); transform:translateX(-50%); }
+    .balloon:nth-child(1){ background:#ff4081; animation-delay:0s }
+    .balloon:nth-child(2){ background:#ffeb3b; animation-delay:1s }
+    .balloon:nth-child(3){ background:#4caf50; animation-delay:2s }
+    .balloon:nth-child(4){ background:#2196f3; animation-delay:3s }
+    .balloon:nth-child(5){ background:#9c27b0; animation-delay:4s }
+    @keyframes float{ 0%{ transform:translateY(0) translateX(0) } 50%{ transform:translateY(-380px) translateX(40px) } 100%{ transform:translateY(0) translateX(0) } }
+    /* Responsive */
+    @media (max-width:440px){ h1{ font-size:1.8rem } .card{ padding:20px } }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>🎉 Happy Birthday, Bhalu! 🎂</h1>
+    <div class="date">20 September 2025</div>
+    <h2>💖 Special Wishes Just for You</h2>
+    <p>May your day be filled with endless joy, sweet surprises, and love from everyone around you. You are a star who brightens every life you touch ✨🌸</p>
+    <p>On this special day, may all your dreams take flight and bring you happiness beyond measure. 🎁🎊</p>
+
+    <div class="controls">
+      <button class="btn" id="surpriseBtn">Click for a Surprise 🎁</button>
+      <button class="btn secondary" id="musicToggle">Play Background Music ▶️</button>
+      <a class="btn secondary" id="downloadBtn" href="#" download="happy-birthday-bhalu.html">Download HTML</a>
+    </div>
+
+    <div class="hidden-message" id="surprise">🌟 You are the most amazing gift this world could ask for! 🌟</div>
+  </div>
+
+  <div class="balloons" aria-hidden="true">
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+  </div>
+
+  <!-- scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    // ====== music (change src if you want a local file) ======
+    const bgAudio = new Audio("https://www.bensound.com/bensound-music/bensound-happyrock.mp3");
+    bgAudio.loop = true;
+    bgAudio.preload = "auto";
+
+    // toggle button for music
+    const musicToggle = document.getElementById("musicToggle");
+    let musicPlaying = false;
+    musicToggle.addEventListener('click', () => {
+      if (!musicPlaying) {
+        bgAudio.play().catch(()=>{ /* autoplay blocked fallback */ alert("Browser blocked autoplay. Click Surprise to start sound or click Play again."); });
+        musicToggle.textContent = "Pause Music ⏸️";
+      } else {
+        bgAudio.pause();
+        musicToggle.textContent = "Play Background Music ▶️";
+      }
+      musicPlaying = !musicPlaying;
+    });
+
+    // ====== small 'tada' via WebAudio (no external file) ======
+    function playTada() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        const now = ctx.currentTime;
+        const freqs = [880, 660, 440]; // chord
+        freqs.forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(0.4/(i+1), now + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+          o.connect(g).connect(ctx.destination);
+          o.start(now);
+          o.stop(now + 1);
+        });
+      } catch (e) {
+        console.warn("Audio not supported:", e);
+      }
+    }
+
+    // ====== confetti + typewriter surprise ======
+    const surpriseEl = document.getElementById("surprise");
+    const surpriseBtn = document.getElementById("surpriseBtn");
+
+    function runConfetti() {
+      // several bursts for vibe
+      confetti({
+        particleCount: 120,
+        spread: 140,
+        origin: { y: 0.6 }
+      });
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.4, x: 0.2 }
+      });
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.4, x: 0.8 }
+      });
+    }
+
+    function typeWriter(text, element, speed=36) {
+      element.innerHTML = "";
+      let i = 0;
+      element.style.display = "block";
+      element.classList.add("glow");
+      function step() {
+        if (i < text.length) {
+          element.innerHTML += text.charAt(i);
+          i++;
+          setTimeout(step, speed);
+        } else {
+          // done — subtle pulsing finished after a bit
+          setTimeout(()=> element.classList.remove("glow"), 2500);
+        }
+      }
+      step();
+    }
+
+    let clicked = false;
+    surpriseBtn.addEventListener('click', () => {
+      if (clicked) return; // one-time surprise to avoid spam
+      clicked = true;
+
+      // start background music if not playing (user gesture)
+      if (!musicPlaying) {
+        bgAudio.play().catch(()=>{/* ignore */});
+        musicToggle.textContent = "Pause Music ⏸️";
+        musicPlaying = true;
+      }
+
+      runConfetti();
+      playTada();
+      const msg = "🌟 You are the most amazing gift this world could ask for! 🌟";
+      typeWriter(msg, surpriseEl, 36);
+
+      // small extra confetti after typing
+      setTimeout(runConfetti, 1800);
+    });
+
+    // ====== Download button: make file available to download (client-side) ======
+    const downloadBtn = document.getElementById('downloadBtn');
+    downloadBtn.addEventListener('click', () => {
+      const html = document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      downloadBtn.href = url;
+      // browser will download with the filename from the attribute
+      setTimeout(()=> URL.revokeObjectURL(url), 5000);
+    });
+
+  </script>
+</body>
+</html>
